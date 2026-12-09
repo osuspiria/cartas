@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<!--
+a minha versão de uma baguete Fendi,
+sob a forma de mala-computador,
+foi o meu primeiro verdadeiro tecnoamor.
+prenda do Estado social,
+governo de Sócrates, amigo
+passando pela China, Venezuela, Portugal
+a primeira luz do cybersocialismo
+o fediverse antes deste ter o nome, sob o amor ao opensource
+a introdução ao Linux
+e campeã nas horas de SuperTux
+primeiras demonstrações de amor
+as pc selfies, os PowerPoints, os primeiros toques nas teclas, da digitalização do processo da minha escrita, que me levou a não saber escrever de outra forma
+que não fosse a folha de word.
+não fosses tu leve e limitado
+sem suficiente memória, RAM, ligação e entradas
+para que hoje te pudesse utilizar
+ainda que não queira que fiques mais rápido
+serias pior que em setembro de 2008
+mas quero que estejas hoje comigo
+porque és mais fácil de carregar que o atual
+mais limitado, sim, mas mais carinhoso
+que nem o primeiro amor
+
+com amor, @C.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&display=swap">
+<title>Magalhães: carta de amor e código</title>
+<style>
+:root{box-sizing:border-box;--bg:#fff;--fg:#222}
+body{margin:0;background:#fff;color:var(--fg)}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#fff}
+canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:0;right:0;bottom:calc(1.4rem + env(safe-area-inset-bottom,0px));text-align:center;font:600 .9rem "JetBrains Mono","Courier New",monospace;letter-spacing:.18em;color:#222;pointer-events:none;transition:opacity .2s}
+</style>
+</head>
+<body>
+<div id="track"><div class="stage" id="stage">
+<canvas id="img"></canvas>
+<div class="hint" id="hint">faz scroll</div>
+</div></div>
+<script>
+/* paleta e mapa da imagem (letra = cor, numero = repeticoes, "." = vazio) */
+var P=["#ffffff", "#fffffd", "#fefffe", "#f5f6f5", "#d8d8d4", "#cdcdc9", "#a3abb9", "#6796ee", "#6089da", "#5a86de", "#5886dd", "#5a83da", "#5682db", "#556995", "#36383d"];
+var M=".284|.284|.284|.284|.284|.284|.133d1e11d1.138|.130d1e13f3e1.136|.126d1e16f6e1.134|.123d1e18f9d1.132|.120d1e18f13e1.131|.116d1e19f18d1.129|.113d1e19f9g7f7.128|.110d1e20f7g2i1m8l1i1g1f5e1.126|.107d1e20f7g2i1m4l3j1l2m4l1i1g1f4d1.124|.104e21f7g1h1i1m5l2m6l1m2l1m3i1g1f3e1.123|.101e21f7g1h1i1m4l3m2l1m2l3m6l1k1m2g1f4d1.121|.97d2e20f4e1f2g1h1i1m4l1m1k1m3l3m2l2m3l2m1l2m1l2m1i1g1f2g1e1.120|.94d1e21f4e1f2g1h1l1m3l2k2m3l10m3l4m4l1m2g1f4d1.118|.91d1e4d5e13f3e1f2g1h1l1m3l2m1k2m1l2m3l11m1l3m6l1k1m1i1g1f3e1.117|.88d1e6f1g1n2g1f1e9f5e1f1g1h1i1m3l2m1l2k1m1l2m1l1m2l1m1l3m1l4m3l5m5l1k1m2i1f4e1.115|.85d1e5f1g1n1o7n1f1e4f7g1h1i1m3l13m4l3m2l3m1l9m1l1k1m2k1j1l1m1i1g1f4.114|.82d1e6g1n1o12n1f1e1f3e1f2g1i1m3l3k1l4j1l4m1l2m2l1m1l3k7l2m1l2m1l2m1k2m2k2j2m2g1f4d1.112|.80e5d1f1g1o3n1o3n1o9f1e1f2g1i1m4l1m1j1l8k3l1m1k5m1l1k1m1l1m1l2k1l1m2k1j2k1m1k2l1k2m2k1l2j1k1l1m1i1g1f3e1.111|.77d1e6f1g1o4n2o4n2o7g2h1l1m3l1m1j1l6k1m1l1j2k3m1k6l2k2m3l2m1l2m1k3m1l4k3l2k2m1l1k1m2g1f4d1.109|.75e8d1n1o6n2o4n1o4n1g1h1i1m3l1m1j1m1k1m1l1k1l1k1l2k1l3k2l3k1l7k2m1k2l1m1k3l1m1l1m2l5m2l1m6k1l1m1i1g1f3e1.108|.72d1e11f1o9n1o4n1g2h1m4l1j1l4k2j1l1j1l4j2m1k1l8k2j1l1k2l2k2j1k2l1m2k1m2l5k3m2k2l1k1m1l1j1m2g1f4.107|.69d1e14d1f1o10n1g2h1l1m4j2l2m1j1l1k1l1i1j1l1j2l1j1i1n1m1j1l12k6j2k1l5k1l5m1k1m5k2m1l1m2j1l1m1i1f4e1.105|.66d1e19f1o7g2h1i1m3l2j1m4l1m1l1k1j3l1j2m1i1n1m1l1n1m1j1l1k2l4j1l1j1k4j1k1l1j1k2m2k2m2k3l7m2k2m2k1m2k1l1m1l1g1f3e1.104|.64d1e20f1e1f1n1o2n1g2i1m3l5m2l1i3l1k1l1n1m1j1l1n4l1o1n1o1n1j1m1k1l1k4j5k4m1l1k2l1k1l2k2j1k2m1k1j2k3m7l2m2k1m2i1f4d1.102|.61d1e23f2e2f1g1h1l1m2l2j2l1k1m2l1i1h1g1i2l1i1n6l1n5m1l2k8j1k2j3k1j2k3j1l3k2j1k1l2m1k5m10l1m1j2m1l1g1f3e1.101|.58d1e25f1e1f1g1h1i1m3l1k1j2l1m2l1i1h1g1i2k1j1l1j1m1n3m1n5j1m1h1j1k7j1k1l1k4j2k1j2k14m3k2l1m6k1m1l2j1m2j1m2g1f4.100|.56d1e22f6g1h1m4i1j1k3m1l1i2g2i2m2j1m1l1n5m1n2l1m1k3l1j1k1l1j1k5j1k1l1k1l2k2l1j2k6j1l1k6l2m1k2m3l2m3k2m1k1m3l2m1i1g1f3e1.98|.53d1e23f2e2f1g1h1l1m2l2j1l1k1j1m2i2g1h2i1m1j1k1j2n3o1n1l1n2m3j2k2j2k3j4k1l1j1k3l1j4l2k2l1k2l2j1k4l2m1k3m1l2j1m1l1m12k1m2g1f3e1.97|.51e24f1e2f2g1i1m3l1i1j1k1j1l1j1l1i1g3i1l1m1k1i1m2n1m1l1n2m1n3l1j3k1j3k1j1k5j4k5j1k10l1k1m1k3l3k1l3m1k3m3k2m2k2m6k1m2i1f4d1.95|.48d1e23f2e2f1g1h1l1m2l2i2j5i1g3i1l1m1j2l1n1o1n5o1n3i1j2k1j6k2j1k1j1k2j1k6l1j3k2l3k2l1k2m2k2l3k1m4l1m2k2m6k1m2l1m1l1m2l1k1m1l1g1f3e1.94|.45d1e23f3e1f2g1i1m2l2i1j2k1j6l1i2m2j2n3o1n1l1n2l1n1l1n1m1i1m1l1j11l1j3l2k3l5k5j1l1k5j2k3l1k1m7k1m10l1m1k1m3l2m2g1f4.93|.43d1e23f2e2f2h1i1m2l2j2l1j10l1j2i1n3o1n6m1j4k1j2l1j1k1j12k1j2k4j1l1k3m1l1k2l1k2l2k1j1k4l3j1l1m9k2m10l1k2l1m1i1f4e1.91|.41e23f2e2f2g1h1m3l1j5i1j1i2j1i2j4i2l1j1n2l1n3m1h1l1n1l2j1k1j2k1j2k1j4k1j8k1j2k4j1l1k1j2k4l3j2k1l1k3l4m4l2m5k1m2k1m7l1m1k1m1l1j1m2g1f3e1.90|.38d1e27f2h1i1m4i2j4i4j13o1n1h1m1l1j1l1k1j4k4j18k4j5k4l3j2k7j2k1m3l1k1m2k1m2l1m1l1m1k1m6l1m1k2m3k1j1m1i1f4d1.88|.36e24f1e3f1g1h1l1m2l2i1j3i2j1i5j4k1j3l1j1m1l1h1i1l1m1i1j1l1j6k3j10k1j7k6j2k2j1k3l1k15m3k2m1k3m3l2m5k1l1m6k1l1j1m1i1g1f3e1.87|.33d1e24f1e2f2g1h1m4j1i1j2i1j4i1j14l1h1g4h1m1j15k1j3k2j8k10j1k4j2l1j1k8l1k1l1k2j1k1m4k3m2l1m1l1m1j1k1m4l1m4k1l2m2g1f4.86|.31d1e23f2e1f2g1h1i1m2l2j2i4j3i3j2i1j11m1g1f1m3f1g1m1j11k1j1k2j3k2j11k6l3j2k1j1l2j1k5l5k3j1l1m4k2l1m4l1m4l2m9j1k1m1i1f4d1.84|.28d1e24f2e1f2g1h1i1m2l2j1i1j4i1j5i2j15l1g3h1g2m1j11k3j1k2j14k1l2j2l5k2j2l1k4j1k2m2k3m1l2k4m1k2l1m2l1m6l3m3l1m5k1l1m1i1g1f3e1.83|.26d1e23f1e2f2g2h1k1m1l2j1i2j1i4j1i1j1i1j3i3j11i2j3i1g2i1j14k4j2l1j9k1l8k2l4k1l2j1k2j2k4m2k2m1k2l2k3l1m7l1m3l1m3l2m3l1m2j1l1m2g1f4.82|.23d1e24f2e1f2g1h1i1l1m3i1j1i7j2i2j2i2j1i1j9i1j2i2j1k1i1k1m2j21k2j4k5j1k3l3j1k2m1k10l2k3l3k2l1k4l1m1l4m2l2m4l1m4l1m8l2m1i1f4e1.80|.22e25f1e1f2g1h1i1m4i6j2i2j2i3j2i1j3i2j3i1j12i1j8i1j1l1j11k2j4k2j2l1k5l4k1m1k10l1k2l1k3j1k2l3k2l5m4l2m14k1m4l1m1l1g1f3e1.79|.20e25f2e1f1g1i2m3i3j3i1j1i2j6i1j34i1j12k1j8k4j3k1j2k11l1k1m1k3l1j1l1k2m2k1l2k2m1k2l1m3l1k2m5l1m15l1m2g1f4.78|.19e25f3g2h1i1m2i3j7i1j2i3j5i2j40k1j3k1j1k2j5k3j1l2k1j3k1l2k5l1j1k3l4k1j1k2l2k1l2k2m2l7k2m14l3m2l1m2l1m1i1g1f3e1.76|.18e23f2e1f2g2h2m2i1j14i1j24i1j23k1j6k2j8l2k1l3k2j6l1j1k2j1k1l1j1k2j1k2l1j2l2k2m2l5m1k2m10l2m11l2m2g1f3e1.75|.17e1f1e22f3e1g1f1h2l1m1i1j2i1j4i1j5i1j18i2j15k2j2k1j5k2j17k1j1l1j1k1l1j1k4m6j3k1l2m1k1l3k3l2k3j1l1k2m1l2m1k1m1l1k1m4l1m9l1m6l1m2l1m2g1f4.74|.16d1g1e23f1e1f2g2h2m1j4i2j3i2j2i1j1i1j15i1j2i2j7k1j13k3j5l1j5k3l1j2k2j1k1j1k3j1k2l1j1i1h5i1m3k1l3k2l3k3j1k6l4m3l2m4k1m21k1m1i1f4d1.72|.16f1g1f1e20f4e1f2g1h1i1l1i1l1j5i2j1i1j1i2j1i2j16i3j27k1j14k1j2k2j1k3j1k1m1g1e6f1g1h1j1m2j2k2l1k1l2k1j1k9m1k1l3m7l1m19l2m1l1g1f3e1.71|.16f1g1f2e20f3e1f2g1h1i1m1j1l1j10i1j18i6j27k1j9k1j2k2j2k2j1k1m3i1g1f1e9f1g1i1m2i1l1k1l1k1l1k4m2k1l1k4m2l2m19l1m7l3m2g1f3e1.70|.16f1g1f4e17f3e1f3g1h2m1j1l1j8i1j20i1j33k1j5k2j4k1j4i1m1i3g1f1g1i1h1g1f4e6g1i1m1l1j1l1k2j2l1k2m2l3j1m1l2m33l1m1g1f4.69|.16e1g2f4e17f1e1f4g1l1h1l2j1k1j8k1j47k1j2k1j18k1j1i1f1e3i1m1j1m5l1i2g1f1e4g1j1m1j1k2j2l2m2j1l2k1m2l4m31l1j1m1i1f4d1.67|.17g3f6e15f2e1f2g1n1i2m1i1l1k1j2k1j23i1j14k1j9k1j8k1j15k1j1m1g1d1e3g1m1i1k1j5k1m2l1g1f1e3f1i1m1j1l1k1m3l1m1j1l3m3l2k1j1m1l1m29l2m1l1g1f3e1.66|.17e1g4f6e15f3g1n1m1h1i1m1j1k3j10i1j38k1j9k1j14k1j1m1g1d1e2d1g1m1j1m1j1l3j1k1l1j2m1l1g1e4i1m1l1j1k1l2m2k1m1l1m4l2k1j1l2m31l1m2g1f3e1.65|.18f1g4f6e15f3g1n1m1i2m2j1k1j3k1j2l1j13i2j8i1j18k1j8k1j14k2j1m1g1d1e3h1m1j2l1k1j1k2m1l3k1j1m1g1e4i1m1j1k1l2k1m1k1l1k1m7l3m2l1m7l2m8k1m11k1m2g1f4.64|.19f1g4f6e16f2g1n1m1i1m2l1j1l1j41k1j3k2j1k2j3k1j3k2j13k1j1i1m1g1d1e3h1m1j2l1k1j1k2l3k1m1l1j1m1g1e3f1i1m1k1l4k1m1l1k3m1l4m13l1m5l1m15l1k1m1i1g1f3d1.62|.20f1g4f6e14f4g1n1m1i1l1m1i1j2k1j41k1j4k1j5k1j2k1j3k1j3k1j8i1k1i1e3d1g1m1j3k4m1k2m1k1l2j1m1f1e3g1m1j1l3j1k2m2l1m2k1m22l1m11k2m4j1m1l1g1f3e1.61|.21f1g4f6e15f3g1n1m1j1i1m2j1k1j41l1j6k5j1k2j1k1j3k1j5k1j3k2j1m1g1d1e3i1m1j1k4j1k1l3j1l1k1j1m1g1e4i1m1l2m1k3m1k4m1l1k3m3l1m14k1m6l1m11k1m2i1f3e1.60|.22f1g4f6e15f3g1n2l1j1m2j39k1j8k1j2l1j3k1j6k1l1j6k1j2l2j1l1f1d1e1d1e1i1m1j1k4m1j1l3m1j1k1m1i1e4h1m1j1l1k1j1l1m1k3j2m1l1k4m7k1m16l1m13l1m1l1g1f2e1.59|.23e1g4f6e16f2g1n2l1i1m1l1j12i1j29k1j9k1j5k2j2k2j6k1j1k2j1m1i1e1d1e3i1m1j2k1j1m4k1l2j1m1g1e4g1m1j1l1k2l2k3m2k2l1m4k2m17l2m8l1m8l1m2g1f2d1.58|.24e1g4f7e13f4g1n2m1i1m2j7k1j43k1j5k4j8k2j1k2j1m1i1f1e4g1k1m2j2k2j1l2k1j1m1g1e4h1m1j1k1j1l2k6m1l2k2m2l1m5l1m13l1m20l1i1g1f1.58|.25d1g5f6e14f3g1n2m1i1l1m1j6k1j18k1j13k1j5k1j17k5j4l1m1j1m1i1g1e3d1e1g1i1m8i1m1i1e4i1m1l3m1j1k2m3k2m1l1m10l1m9l1m23j1h5g1e1.55|.27g5f6e14f4n2m1i1m2l1j1k1j29k1j16k1j9k3j2k7j5m1g1e4d1e1f1g1h5i1m2g1f1g2i1m1l1k1m1k1m1k1l3m5k1m12l4m1k3m23j1h6j2h1f1.53|.28f1g4f6e16f2g1n1m1j1m2i1j28k1j35k5j2k2l1j1m1l1g1e5d1e6g1f2i1m3j1m1k1m1k2m1l3m6l3m2l1m8l2m25j1h9j1k1m1g1.52|.29f1g4f6e16f2g1n2m1i1m2j1k1j25k1j11k1j18k2j2l2j1k2j2k2j3l1j1m1l1h1f1e9d1i1m1k1j1k1j1k3m1k1l1m5k1m4l2m2l2m4l1m4l1m23j1i1h9j1k1m1l1m1e1.51|.30e1g4f6e13f1e2f2g1n2m1j1l1m1j15k1j22k1j18k2j2l2k1l1k1j2k1m2k2j1k1j1k1m2i1h1g1f2e4g1l1k1l2k2l1k1j1l2j1l1m1k1l3m2l2m38j1h10j2m2l1m1g1.51|.31e1g4f7e15f2g1n2m1l2m2j8k1j2l1j7k1j3k2j15k1j1k1j4k1j10k5j3k2m2k3l1j3m5l1i1l2m1k1m1l4k4j2l1k1j2l3m1l2m5k1m8k1m10l1m10j1h11j1l1m2l2i1l1e1.50|.32d1g5f6e12f1e3f2g1n2j1m2j23k2j12l1j9k1j3k1l1j4k1j7k3m3k2j1m1j5k2j1m2k1j1m1l1k1l3k1j1k5l3k3m10l1m27j1h11j1m3l3i1l1i1.50|.34g5f6e11f1e2f1e1f2g1n2l1i1m1l1j1k1j2k1j1l1j14k1j1k2j21k1j3k1j3k1j1k2j1k2j2l1k3m4k7m1k2j2k2m2k2l2j2m3k1m6k1m2k2m7l1m25h11j2m3l6i1.50|.35f1g4f6e14f1e1f2g1n2m1j1m2j1l1j7k2j6k1j2k1j8k1j4k3j2k1j4k1j4k1j1k2l2k2j2k5j1k2l1m2k3m1k6j1l1k6l2j1m1k8m1l1k1m2k2m21l1m9k1h11j2m2l8m1e1.49|.36e1g5f5e17f1g1n2m1k1l1m1l1j25k2j6k1j13k1j3k1l1k2j3k5j2m2j1k2m2k1m1k8l1j1l2k1m2k4m1k1j1k1m1k1m5l1m4l1m14l1m10h11j2l1m2l5m5l1e1.48|.37e1g4f7e14f1e1f2g1n1m1j1l1m1j42k1j7k3l1j1k2j2k1l1m1k1j2k1m1k3m1l3m1k1j1l2k3m1l3k1m2k1m1l1j4l3m5l2m17l1m3n2o3n3m1h8j3m13l1m2g1e1.46|.38d1g5f6e16f2g1n2m1i1m1l1j1l1j16k2j3l1k2j4k1j6k1j1k3j3k1j1k2j1k1l1k3j2m1k1j1k2j1m1k4m2j1l1m2k1l2k11m2k2l1m2l2m15l1m6l1m3n1o4n1o6n1l1h5j2m3l1m10j1i2m2h1e1.44|.40f1g4f7e14f1e1f1g1n2m1j1m2j22k3l1j1k1j8k1j2k3l1j3k1l1k2j2k3l2j3k1m1k1m2k2m2k2m2j1k15m1k5m1l1m4l2m14l1m3n1o6g2n1o6n1m1j3l1m4n2m6j3i2h1i1k1m1i1g1e1.41|.41f1g4f6e15f1e1f2n2m1l2m2j1k1j6k1j4k3j2k1j5k2j11k1j5k5l1k1j1k2j1k1l3k1m1l1m1l1k1m1k4m2l2k2l2k2l4k2m6k2m1l1m4l1m1l1m15n1o9n1g2n1o7m6n3m4l1k1j2i7j1m1j1i1g1e1.38|.42e1g4f7e14f1e1f2g1n1m1j1m2l1j2k2j3k2j6l1j1k1j5k3j1k1j3l1k1j7k4j1k3j2k1j1k4m1k1j1l1k7j1k1m1j1l1m1k1m2k6m19l2m7l1m4n1o12g2n1o7n1m3n2m6j12h2j1k1m1i1g1d1.35|.43e1g4f8e14f1e1f1g1n2l1i1m1l1j1k1j3l1j15k2j1k1l1k2j1k2j4k2j1k1m1j4k2j2k1j2k7m2l1k4m1k1m2k2m2k2m2k1m1k4m3j1k1m1k1m1k1m16l1m2l1m1o10n1o4g1n1o8n1m1n2m5j2i2j8h7j1m1j1h1e1.33|.44d1g5f6e12f1e2f1e2g1n2m1j1m2j9k1j1l1k1j1k1j5k3j4k1j7k4j2k1j3k9m2l4k1m2k1m1k2m1k2m1k1j2k1m1l3m2k3m3k4m15l1m2l1n1o9n2o15n3m5j1i3j7h12j1k1h1e1.31|.43d1e1f1g5f8e13f2e1f1n2m1l2m2j19k2j3k2j1k4j2k10m1k1j1k2j2k3j1l2m1l2m2l1m4k2m1l1k2m2k4m2k2m20l1m4o10n1o18n2m3j2i3j6h16j1m1h1d1.29|.42e1f4g5f8e15f2g1n1m1k1m2l1j5k1j7k1j5l1j8k2j2k5l1k9j2l3m1l1k3m1j2m2k2l2m2l1m7l2m1k2m2k1m20n1o9n2o8n1g2n1o7n2m2j1i3j7h18i1m1h1f1.28|.40e1f7g5f8e14f3g1n2m1i1m1l1j1k1j9k1j1k1j6k2j5k2j2k2j1k12j5k4m1k1j1k1m1k3m5k2m5l1k4m2k2m18o10n1o11n1g1o8n1m2j10h20j1i1m1j1f1.27|.38e1f11g5f8e15f2n2m1j1l1m1j12k1j3k3j1l1j1k9j2k3j4k3m2k2m3k5j1k1m1k1l2k9m1k1j1k3m6k2j1m13j1n1o9n2o23m1j1h2j2h25j2h1i1m1j1f1.26|.36e4f7g3n1g5f10e9f1e4f1g1n1m2l1m2j1l1j4k2j1k1j8l3j1k1j2k2j1k1j2k2j1k2j2k5l1k3l1k5m2k3m2l1m2k1l1m1k2m1l1j1l1m6k1m4k1l1m6l1m2l1m1o10n2o15n1o10n1l1i1h26j3i1l1h2.26|.33f1g11n2o4n1g5f9e11f1e3f1g1n2m1l1m2j14k1j4l3j1k4j4k4j3k1l1j1l1k6j2m1k6m1l1m7k2l1m2l2m1k1m2k1m1l2m8j1m2l1n1o9n2o15n1o15n1m1j1h3i1h19j3h1i1j1h1d1.25|.31g1n1o20g6f9e10f1e4g1n2m1i1m2j2l1j10k1j1k2l3k1j4k1j4m1k1j2k2l5m1k5l1j2k1m1l3k1m2k1m3k4j1k1m1k2m1k3m1k2m8j1m2k1m1o10n2o12n1o2n1o20n1l1h2i1h17j3h1j2h1.26|.29g1n1o1n3o1n2o16n1g5f9e12f2e1f1g1n1m1j1l1m1j5l2j5k1j2k1j3k1j2k2j2k2j5k2j1l7k3m1k2l2k2m1l2k3m2k1m4k4j1l1m2l1k2m1k1m2l1m1k1j1m2j1n1o9n2o13n1o2n1o24m1h1j1h17j2h1l1j1h1.26|.27g1n1o1n5o20n1g6f9e8f2e2f1e1f1g1n2m1l1m2j2l1j7k1j2k6j1k3j1k1l1k3j1k3l8m1j1k3m1l2k1j2k1l1j2k3m5k3m1l2m3k2m5k1m2k1l1o10n2o12n2o2n1o26n1h1j2h15j2h1l1h2.26|.25g1n1o1n6o23g6f9e13f1e1g1n2m2l1m1l1j1k2j9k2j1l1k1j2k1j1k2j1k3j1k2j2k11m1k1l1m2k9l2k1m1j1k4l3m6k1m1j1m2i1n1o10n1o13n1o2n1o30h1l1h14j4l1h2.26|.23g1n1o1n6o26g6f9e13f1e1f1g1n1m1l1m2l1j1k1j9k2j5k1j1k5j1k1j3k3j4l1k1l1m4k3j2k7j1m2k1l1m3k2l1k2m1k1m1k3m2l2n1o9n2o13n1o2n1o13n11o7n1h1k1h14j5g1.26|.21g1n1o1n7o28n1g5f9e1f2e11f2g1n2m1k1m2j9l2j3l1j2k1j2k3j2k1j2k2j2k2l3m2l2k4l1k4j1l1j1l1j2m2k4m3l2m3k1j2m2j1n1o10n2o13n1o2n1o7n2g2f2e2d1.9e1n1o5n1h1k1h14j4h1e1.26|.19g1n1o1n6o33g5f10e1f1e10f1e2g1n2m1j1m2j2l1k1j4l1k1j2k2j1l2j1k2j8k2j2k1l1k1j1l4k5j2k4l3k5m2l1m2l2j1k1l1j1m2l1j1n1o9n2o16n2o7n1.20g1o4m1h1k1h14j1h1k1h2d1.26|.17g1n1o1n8o34g5f12e11f1e1f1g1n1m2l1m2j1k1j4k7j1k3j5k2j2k1j5k1j2l1k5j3k3m1k1l3k2m10l1k2m2j1n1o10n2o13n1o2n1o8g1.21e1o4h1i1j1h15j2h2.27|.15d1n1o1n10o35n1g5f12e9f2e1f1g1n2m1l2m1l1j1k2j1k2j1k1j5k1j2k1j2k1j2k1j3l1j3k9m1j1k5m1l2k1m2k1m2k1m4l1m1j1m3l1n1o9n2o14n1o2n1o7n1e1.22n1o1n1o1l1h1j1h13j1h2j1i1h1f1.27|.15n1o1n9o38n1g5f13e8f2e2f1n2m1j1m2l1j1k2j1k2j4l2j3k1j4m1j2k1j5k3j2k2j4m1k6l1k2m1k3m6k1m3n1o10n2o11n1o2n1o1n2o7n1.23g1o3n1h1m1h13i1h1j1h1l1h2d1.27|.14g1o1n10o40g6f12e6f1e1f1e1f1e1f1g1n1m1l2m1l1j1l1j1k1j1k2j1k4j1k2j3l4j4k1j4k2j2k2j1k2j3l1m1k2m9l1m1l1m3n1o9n3o11n1o1n1o2n2o7g1.23e1o3n1h1l1j1h14j1h1j2h1g1.28|.14n12o41n1g5f13e6f1e2f2e1g1n2m1l2m1j1k2j10k2j2k1j1k2j5k1j4k1j2k2j1m1j4k1m1k2l2m10j1n1o10n2o14n1o2n1o7n1e1.24n1o3h1j2h17m1h2d1.28|.14n11o43g7f15e9f1n2m5j1k1j2k1j1k3j7l1j4k2j1k2l1k4j4k5m1l2m12j1n1o9n3o11n1o1n1o2n2o7g1.25n1o3i1h1k1h17j3g1.29|.14f1o1n12o38n1g9f13e9f1e1f1g1n2m4j1k2j1k4j7l2j3k2j1k5j3k1m1k3l4j1m14o9n2o14n1o2n1o8g1.25g1o3m1h1m1h14j2h2m1h1i1d1.29|.15f1n1o1n11o35n1g5n1g6f13e8f2e2g1n2m1i1m2j2k5j4k1j2l2j3k2j9k1m1k1j1k1j2k1m14j1o8n3o16n2o7n1e1.25f1o3m1h1m1h18l1h1j1g1.30|.16e1n1o2n8o34n1g6n3g7f14e4f3e1f1e1f1n2m1l2m1l1j1k2j1l1j1k1j4k3j3k2j4l3m1j2k7j1m1k2m1l1m8h1o7n3o13n1o2n1o8g1.26f1o3l1h1m1h16i1h1j1l1h1i1d1.30|.18g1n2o1n7o31n1g6n4g1n1o1n1f1g4f15e7f1e2g1n2m1l1m2j5k2j1k2j3k1j1k3j2k6j2m2k4m1j1m2l1m6l1m3j1n1o4n3o14n1o2n1o8g1.26f1o3m1h1m1j1h17i1m1h1j1f1.31|.19e1g1n2o2n6o27n1g6n4g1n1o4n1g5f14e6f2e3f1n2m1l1m3j1k1j4k1l1j3k1j1k2j10k2m6l1m2j1m6l1m2l1m2n1o2n3o13n1o2n1o8n1e1.26f1o3m1h1l1j1h16j1h1k1h1j1g1.32|.20d1f1g2n1o3n4o24n1g6n4g1n1o8g6f14e6f1e1f1e1f1g1n1m2l1m2j2k1j1l2j1k1l1k1j3k1j2k4j1l2j1k2l1m2k1l1m17l2n3o13n1o2n1o8g1.27g1o2n1l1h1m1h17j1h1k1j1h1i1d1.32|.22d1f1g2n2o2n3o22g7n3g1n1o11n1f1g4f14e5f1e1f2e2g1n2m1k1m2l1k2j1l1j1k1j6k1j3k2j1l2k2j1m1l1m18j2h3j1i1l1n1o9n1o2n2o8g1.27g1o2n1l1h1m1j1h16j1h1j1k1h1l1e1.33|.24e1f1g3n1o3n2o18n1g6n3g1n1o7n1o7g5f15e3f1e1f1e2f1e1f1g1n2m1l1m2j9k2j1k1j7k3m1l1m17j1h10l1n1o4n2o2n1o8n1e1.26d1n1o2n1h2m1h17j1h1j2h1m1f1.34|.26d1f1g3n2o2n3o15g7n4o6n5o6g1f1g4f16e2f7g1n2m1l2m1l1j4k3j1k1j8m1k3m17k1h14i2n1o4n1o8g1.27e1n1o2n1h1i1k1h19j2h1m1g1.35|.29f1g3n2o3n2o13n1g6n3o7n3o9n1g6f11e1f2e2f1e3f2e2f1g1n2m4j4k1j2k1j3k2j2l2k1j1m17j1h15i1j1m1l1n1o1n1o8g1.27g1o2n1l1h1j1m1h17j1h1j1m1h1m1g1.36|.31e1f1g3n2o2n2o12n1g7n3o19g1f1g4f16e2f7g1n2m4l1j1k2j8k4m17j1h18j1m3n1o7n1e1.27g1o2n1h2m1j1h17j1h1j1m1h1m1g1.37|.33e1f1g3n2o3n2o11n2g8n2o9n1o7n1g5f26g1n2m3l1j2k1j8k4m1l1m12k1j1h17j2k1m4n1o5g1.27f1n1o1n2h2j1h17j1h2j1m1h1m1g1.38|.35d1e1g4n2o2n3o11n2g8n2o16g6f15e3f7g1n2m1j1m2j13l2m12j1h18j2k1m4n1m1n1o3f1.27g1o2n1i1h1l1j1h17j1h2j2h1m1g1.39|.38e1f1g4n1o3n3o11n1g9n2o14g1f1g4f26g1n2m1l1m2j6k2j2l3m11j1h18j2m7n2o1n1e1.26f1n1o1n1l1h1j2h18j1h2j2h1m1i1.40|.40d1f1g4n2o3n2o12n2g9n2o11n1g5f18e1f7g1n2m1l1m3j4l2j1l1m13j1h18j3m6n3g1.26d1g1o2n1i1h1m1j1h21j2h1m1g1.41|.43e1f1g4n1o3n3o12n1g10n2o10g1f1g4f26g1n2m4k1j1l4m12k1j1h18j2m8n3l1.25g1n1o1n1i1h1j2h19j1h1j1m1h2m1g1.42|.45d1f1g5n1o4n2o12n2g9n2o8n1g6f25g1n2m1k1m2l1j1l1m13j1h19j2m6n7g1.22f1n1o1n1l1h2m1j1h21j1k1h2m1g1.43|.48e1f1g4n3o2n3o12n2g9n3o6g1f1g4f26n3m1l1m6l1m8j1h19j2m7n8g1d1.18e1n1o2n1h2l1j1h22j2h1j1m1g1.44|.50d1f1g2n1o2n2o3n2o13n2g9n3o4n1g5f26g1n2m1l1m12j1h20i1j1m7n5m5i1f1d1.14f1n1o2n1i1h1m1j1h22j2h2l2f1.45|.53e1f1g1n6o3n1o14n2g10n2o3g6f25g1n2m1l2m2j1m6i1h20j2m16i1l2m1l1g1e1d1.6d1e1f1g1n1o1n1i2h1j1m1h23j2h2m1i1e1.46|.56e1g2n3g1n1o4n1o14n2g8n1g1n3g6f26g1n2m1l1m6j1h21j1l1m8n1m6l1i3j1m1j1m2i2h2i2n5i2h3k1h24j2h1j1m1g1.48|.58d1e1g4n3o4n2o13n3g5n1g2n2g6f26g1n2m1j1m3h23j2m15j4m2j3h1j3m1h1j2h5j3h24j2h2m1l1f1.49|.61d1f1g2n1o1n3o4n1o15n2g4n2g1n2g6f26g1n2i1h1i1l1m1h19i1j2m15l1j2m3k1j2h39i1l1i1h1i1m1i1d1.50|.64e1f1g1o3n3o20n2g5n2g6f26g1n3h3i1m1h17j2m15l1j2m3j2h40j2h2m1l1g1.52|.67e1g1n1o2n5o19n3g3n1g7f25g1n1o2n1l1j1h2k1j3h10i1j2m15j3k1m2j2h39i1l1h2j1m1i1e1.53|.70f1g1n1o2n4o21n2g10f25g1n1o2n3m1h4m1i1h6i1j2m15k1j2k1m2k1j2h38l1h2i1m1l1g1.55|.72d1f1n2o2n4o21n3g8f23g2n2o5n2l1h2i1m1h3i1j1l1m15l1j2m3k1j2h37k1j1h1i1m1n1g1d1.56|.75d1f1n2o2n5o21n1g7f21g3n1o10n1i1h2m1j1k2m15j3m2k2j1h37j2h2l1m1i1f1.58|.78d1g1n2o2n4o22n1g6f18g3n1o14m1h1j1n1m16j1k1m3j3h34i1j1l1h2l1m1l1g1.60|.81d1g1n2o1g3n3o19n1g6f16g3n1o17m17j2m3k1j2h33i1j2h2i1m2g1d1.61|.84d1f1g4n3o1n2o17n1g7f9g6o3n1g1n2o13n1m13k1j2m3k1j2h33j2h2k1m2g1e1.63|.87d1f1g2n1o5n2o16g19n1o1n1g4n1o15n1m11l1j2m3j2h32i1l1j1h2l1m1n1g1e1.65|.90d1f1g1n1o6n2o15n1g13n2o1n2g2n1o19m2n1m7k1j2m3j2h31i1j1h3l1n1m1g1e1.67|.93d1f1g1n1o4g2n2o16n4o33n1l1m1n1m6j3m2j2h29i1j1k1h3m1n2g1d1.69|.97e1g1n1o1n1g4n2o51n1m7j2k1j3h29i1j1k1h2i1m1n2g1d1.71|.100e1g6n1o1n3o29n3o16n1m5j2m1j1h30i1h1j1h2l1m1n1l1g1d1.73|.103e1f1g3n1o2n1g1n2o4n7o12n6o17l1m6h29i1j1h3i1m1n2i1g1d1.75|.106d1e1g2n2g4n3o3n20o4n1o15m2j1h2i1m1i3h21j1h1j1h3i1l1n2l1g1e1.78|.110e1f1g3n1g4n2o5n13o4n2o16n3m1i1h3j1m2l2i1l1m1h1l1j1h1i1h2i1h1j1k1h1j1h5i1l1n3i1f1d1.80|.113e1f1g8n3o15n2g1n1o14n4o2n1o2n2l1i1j3h2j1h1j2h9i1l2m1n4i1f1d1.83|.116d1e1f1g9n11g4n1o5n6i2g2f5g3n10m8n9i1g1e1d1.86|.120e1f1g1n1o1n1f1g14f1g4f2e2d2.17d1e1f1g2i2n12i1g2f1e1.91|.122g1n1o2g15e1.38d2.102|.122d1f1g17.143|.124d1e2f1e1.3f1g6f1.144|.134d3.147|.284|.284|.284|.284|.284|.284|.284".split("|");
+/* o codigo desta pagina (com a carta no topo) e o texto que desenha a imagem */
+var T=document.documentElement.outerHTML.replace(/\s+/g," ").trim();
+var s0=T.indexOf("<!--")+4,e0=T.indexOf("-->",s0);
+var WORDS=T.slice(s0,e0).trim().split(" ");
+/* a carta lida de 10 em 10 palavras */
+var chunks=[];
+for(var i=0;i<WORDS.length;i+=10)chunks.push(WORDS.slice(i,i+10).join(" "));
+if(chunks.length>1&&WORDS.length%10&&WORDS.length%10<5){chunks[chunks.length-2]+=" "+chunks.pop()}
+var N=chunks.length;
+var cv=document.getElementById("img"),ctx=cv.getContext("2d");
+var hint=document.getElementById("hint"),track=document.getElementById("track"),stage=document.getElementById("stage");
+var dpr=Math.min(2,window.devicePixelRatio||1),fs=9,cw=5.4,W=0,H=0,vw=0,vh=0,F="";
+var rows=[],cells=[],rowCh=[],C=0,R=M.length,rMin=R,rMax=0,place=[],poses=[],queued=false;
+M.forEach(function(row,y){
+  var a=[],l=[];
+  row.replace(/(.)(\d+)/g,function(_,s,n){var c=s==="."?-1:s.charCodeAt(0)-97;for(var i=0;i<+n;i++){if(c>=0)l.push(a.length);a.push(c)}});
+  rows.push(a);cells.push(l);C=Math.max(C,a.length);
+  if(l.length){rMin=Math.min(rMin,y);rMax=y}
+});
+var D=P.map(function(h){var n=parseInt(h.slice(1),16);return "rgb("+((n>>16&255)*.5|0)+","+((n>>8&255)*.5|0)+","+((n&255)*.5|0)+")"});
+/* o codigo distribuido pelas celulas da imagem */
+function fill(){
+  var k=0;
+  rowCh=rows.map(function(a){return a.map(function(c){if(c<0)return "";var ch=T[k%T.length];k++;return ch})});
+}
+/* cada bloco de 10 palavras ocupa uma faixa da imagem, de cima para baixo */
+function layout(){
+  place=chunks.map(function(txt,i){
+    var out=[],r=rMin+Math.floor(i*(rMax-rMin+1)/N)+1,pos=0;
+    while(pos<txt.length&&r<=rMax){
+      var l=cells[r];
+      if(l.length>=10){
+        while(txt[pos]===" ")pos++;
+        var rest=txt.slice(pos),n=l.length,take=rest.length;
+        if(take>n){var cut=rest.lastIndexOf(" ",n);take=cut>0?cut:n}
+        for(var j=0;j<take;j++)out.push({x:l[j],y:r,ch:rest[j]});
+        pos+=take;
+      }
+      r+=2;
+    }
+    return out;
+  });
+}
+/* poses da camara: vista geral, cada bloco (com zoom), vista geral */
+function cameras(){
+  var s0=Math.min(vw/W,vh/H)*.96,ov={cx:W/2,cy:H/2,s:s0};
+  poses=[ov];
+  place.forEach(function(p){
+    var x0=1e9,x1=-1,y0=1e9,y1=-1;
+    p.forEach(function(q){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)});
+    var lw=(x1-x0+1)*cw,s=Math.min(18/fs,vw*.88/lw);
+    poses.push({cx:(x0+x1+1)/2*cw,cy:(y0+y1+1)/2*fs,s:Math.max(s,s0*1.6)});
+  });
+  poses.push(ov);
+}
+function build(){
+  F=fs+'px "JetBrains Mono","Courier New",monospace';
+  ctx.font="600 "+F;cw=ctx.measureText("M").width;
+  W=C*cw;H=R*fs;
+  fill();layout();resize();
+}
+function resize(){
+  vw=stage.clientWidth||innerWidth;vh=stage.clientHeight||innerHeight;
+  cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
+  track.style.height=Math.round(vh*(1+(N+1)*.6))+"px";
+  cameras();render();
+}
+function clamp(v){return Math.max(0,Math.min(1,v))}
+function render(){
+  queued=false;
+  if(!poses.length)return;
+  var m=track.offsetHeight-vh,sy=window.scrollY||0;
+  var t=m>0?clamp(sy/m):0,u=t*(N+1),seg=Math.min(N,Math.floor(u)),e=u-seg;
+  var q=clamp((e-.15)/.7);q=q*q*(3-2*q);
+  var a=poses[seg],b=poses[seg+1];
+  var cx=a.cx+(b.cx-a.cx)*q,cy=a.cy+(b.cy-a.cy)*q;
+  var s=Math.exp(Math.log(a.s)+(Math.log(b.s)-Math.log(a.s))*q);
+  hint.style.opacity=Math.max(0,1-sy/150);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.globalAlpha=1;ctx.fillStyle="#fff";ctx.fillRect(0,0,vw,vh);
+  ctx.translate(vw/2,vh/2);ctx.scale(s,s);ctx.translate(-cx,-cy);
+  var hw=vw/(2*s),hh=vh/(2*s);
+  var r0=Math.max(0,Math.floor((cy-hh)/fs)),r1=Math.min(R-1,Math.ceil((cy+hh)/fs));
+  var c0=Math.floor((cx-hw)/cw),c1=Math.ceil((cx+hw)/cw),last=-2;
+  ctx.textBaseline="top";ctx.font="600 "+F;
+  for(var r=r0;r<=r1;r++){
+    var l=cells[r],a2=rows[r],ch=rowCh[r];
+    for(var j=0;j<l.length;j++){
+      var x=l[j];
+      if(x<c0)continue;
+      if(x>c1)break;
+      var ci=a2[x];
+      if(ci!==last){ctx.fillStyle=P[ci];last=ci}
+      ctx.fillText(ch[x],x*cw,r*fs);
+    }
+  }
+  /* a carta aparece por cima do codigo, bloco a bloco */
+  var act=-1;
+  for(var i=0;i<N;i++)if(clamp((u-i-.5)/.45)>0)act=i;
+  var dim=.6+.4*clamp(u-N);
+  ctx.font="800 "+F;
+  for(var i=0;i<=act;i++){
+    var al=clamp((u-i-.5)/.45)*(i===act?1:dim),p=place[i];
+    ctx.globalAlpha=.88*al;ctx.fillStyle="#fff";
+    p.forEach(function(o){ctx.fillRect(o.x*cw,o.y*fs-.5,cw+.5,fs+1)});
+    ctx.globalAlpha=al;
+    p.forEach(function(o){if(o.ch!==" "){ctx.fillStyle=D[rows[o.y][o.x]];ctx.fillText(o.ch,o.x*cw,o.y*fs)}});
+  }
+  ctx.globalAlpha=1;
+}
+function ask(){if(!queued){queued=true;requestAnimationFrame(render)}}
+addEventListener("scroll",ask,{passive:true});
+addEventListener("resize",resize);
+build();
+if(document.fonts&&document.fonts.load){
+  document.fonts.load('600 12px "JetBrains Mono"').then(function(){return document.fonts.load('800 12px "JetBrains Mono"')}).then(build).catch(function(){});
+}
+</script>
+<style>
+/* navegacao entre cartas: cada pagina abre-se para dentro da seguinte */
+body{animation:entra .9s ease both}
+@keyframes entra{from{opacity:0}to{opacity:1}}
+.stage.sai{transition:transform .7s ease-in,opacity .7s ease-in;transform:scale(2.6);opacity:0}
+.stage.volta{transition:transform .7s ease-in,opacity .7s ease-in;transform:scale(.4);opacity:0}
+#seguinte{position:fixed;left:0;right:0;bottom:calc(1.4rem + env(safe-area-inset-bottom,0px));text-align:center;font:600 .9rem "JetBrains Mono","Courier New",monospace;letter-spacing:.18em;opacity:0;pointer-events:none;transition:opacity .4s;z-index:2}
+#seguinte.on{opacity:1;pointer-events:auto}
+#seguinte a{color:#222;text-decoration:none;border-bottom:1px solid #222;padding-bottom:2px;background:#fff}
+#n{position:fixed;top:calc(1rem + env(safe-area-inset-top,0px));right:1.2rem;font:600 .75rem "JetBrains Mono","Courier New",monospace;letter-spacing:.18em;color:#222;z-index:2}
+</style>
+<div id="n">2/5</div>
+<div id="seguinte"><a href="3-pixel.html">seguinte: Google Pixel ↓</a></div>
+<script>
+(function(){
+  var NEXT="3-pixel.html",PREV="index.html",acc=0,indo=false,ty=0;
+  var nx=document.getElementById("seguinte"),st=document.getElementById("stage");
+  function fim(){return scrollY>=document.documentElement.scrollHeight-innerHeight-4}
+  function ir(u,cls){if(indo||!u)return;indo=true;st.classList.add(cls);setTimeout(function(){location.href=u},650)}
+  addEventListener("scroll",function(){nx.classList.toggle("on",fim())},{passive:true});
+  /* continuar a fazer scroll no fim (ou no inicio) passa para a carta seguinte (ou anterior) */
+  addEventListener("wheel",function(e){
+    if(e.deltaY>0&&fim()){acc=Math.max(0,acc)+e.deltaY;if(acc>600)ir(NEXT,"sai")}
+    else if(e.deltaY<0&&scrollY<=0){acc=Math.min(0,acc)+e.deltaY;if(acc<-600)ir(PREV,"volta")}
+    else acc=0;
+  },{passive:true});
+  addEventListener("touchstart",function(e){ty=e.touches[0].clientY},{passive:true});
+  addEventListener("touchend",function(e){var d=ty-e.changedTouches[0].clientY;if(d>140&&fim())ir(NEXT,"sai");else if(d<-140&&scrollY<=0)ir(PREV,"volta")},{passive:true});
+  nx.querySelector("a").addEventListener("click",function(e){e.preventDefault();ir(NEXT,"sai")});
+  /* ao voltar com o botao "atras", a pagina reaparece */
+  addEventListener("pageshow",function(e){if(e.persisted){indo=false;acc=0;st.classList.remove("sai","volta")}});
+})();
+</script>
+</body>
+</html>
